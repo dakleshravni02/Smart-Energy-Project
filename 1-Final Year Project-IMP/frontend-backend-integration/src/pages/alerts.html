@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fault Alerts | GreEnergy</title>
+    <link rel="stylesheet" href="../styles/alerts.css">
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="logo">
+            <img src="../images/logo.jpg" alt="GreEnergy Logo">
+            <h2>GreEnergy</h2>
+        </div>
+        <ul class="menu">
+            <li><a href="userDashboard.html">Dashboard</a></li>
+            <li><a href="powerStation.html">Power Station</a></li>
+            <li><a href="alerts.html">Fault Alerts</a></li>
+            <li><a href="suggestions.html">Smart Suggestions</a></li>
+            <li id="logoutBtn"><a href="login.html">Logout</a></li>
+        </ul>
+    </aside>
+
+    <!-- Hamburger Icon -->
+    <div class="hamburger" id="hamburger">&#9776;</div>
+
+    <div class="content-wrapper">
+        <header>
+            <h1>⚠️ Fault Alerts</h1>
+        </header>
+
+        <main>
+            <main>
+  <section class="fault-summary">
+    <h2>⚠️ Faulty Devices Summary</h2>
+    <p><strong>Faulty devices chosen:</strong> ['PUN_SERVER_ROOM_03', 'PUN_LIGHTING_01', 'PUN_SERVER_ROOM_01']</p>
+    <p><strong>Total Faults Found:</strong> 648</p>
+  </section>
+
+  <section class="fault-table-section">
+    <h3>📋 Fault Details</h3>
+    <table class="fault-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Timestamp</th>
+          <th>Device ID</th>
+          <th>Consumption (kWh)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>2025-04-03 21:00:00</td><td>PUN_LIGHTING_01</td><td>0.015</td></tr>
+        <tr><td>2</td><td>2025-04-04 20:00:00</td><td>PUN_LIGHTING_01</td><td>0.075</td></tr>
+        <tr><td>3</td><td>2025-04-06 16:00:00</td><td>PUN_LIGHTING_01</td><td>0.075</td></tr>
+        <tr><td>4</td><td>2025-04-07 03:00:00</td><td>PUN_LIGHTING_01</td><td>0.015</td></tr>
+        <tr><td>5</td><td>2025-04-07 07:00:00</td><td>PUN_LIGHTING_01</td><td>0.015</td></tr>
+        <tr><td>6</td><td>2025-04-08 06:00:00</td><td>PUN_LIGHTING_01</td><td>0.015</td></tr>
+        <tr><td>7</td><td>2025-04-08 20:00:00</td><td>PUN_LIGHTING_01</td><td>0.075</td></tr>
+        <tr><td>8</td><td>2025-04-10 06:00:00</td><td>PUN_LIGHTING_01</td><td>0.015</td></tr>
+        <tr><td>9</td><td>2025-04-10 11:00:00</td><td>PUN_LIGHTING_01</td><td>0.075</td></tr>
+        <tr><td>10</td><td>2025-04-11 23:00:00</td><td>PUN_LIGHTING_01</td><td>0.015</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+
+        </main>
+
+
+        <footer>
+            <p>2025 GreEnergy Project | All Rights Reserved</p>
+        </footer>
+    </div>
+
+    <script>
+        // Sidebar toggle
+        const hamburger = document.getElementById('hamburger');
+        const sidebar = document.getElementById('sidebar');
+        const contentWrapper = document.querySelector('.content-wrapper');
+        hamburger.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+            contentWrapper.classList.toggle('shifted');
+        });
+
+        // Highlight active tab
+        const currentPage = window.location.pathname.split("/").pop();
+        document.querySelectorAll('.sidebar .menu li a').forEach(link => {
+            if (link.getAttribute('href') === currentPage) {
+                link.parentElement.classList.add('active');
+            }
+        });
+
+        // Logout functionality
+        const logoutBtn = document.getElementById('logoutBtn');
+        logoutBtn.addEventListener('click', e => {
+            e.preventDefault();
+            sessionStorage.clear();
+            localStorage.clear();
+            window.location.href = "login.html";
+        });
+
+        // 🧠 Fetch Fault Alert Data from Flask
+        async function loadFaultAlerts() {
+            try {
+                const res = await fetch("http://127.0.0.1:5000/api/fault_alerts");
+                const data = await res.json();
+
+                // 1️⃣ Fault Summary
+                document.getElementById("faultSummaryContainer").innerHTML = `
+                    <p>📊 <strong>Total devices monitored:</strong> ${data.total_devices}</p>
+                    <p>⚠️ <strong>Devices with detected faults:</strong> ${data.faulty_devices.length}</p>
+                    <p>🕒 <strong>Last analysis run:</strong> ${data.last_updated}</p>
+                `;
+
+                // 2️⃣ Faulty Devices Table
+                if (data.faulty_devices.length > 0) {
+                    const rows = data.faulty_devices.map((f, i) => `
+                        <tr>
+                            <td>${i + 1}</td>
+                            <td>${f.device}</td>
+                            <td>${f.timestamp}</td>
+                            <td>${f.value.toFixed(2)} kWh</td>
+                            <td>${f.status}</td>
+                        </tr>
+                    `).join('');
+                    document.getElementById("faultyDevicesContainer").innerHTML = `
+                        <table class="fault-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Device ID</th>
+                                    <th>Timestamp</th>
+                                    <th>Consumption</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                    `;
+                } else {
+                    document.getElementById("faultyDevicesContainer").innerHTML = "<p>✅ No faults detected!</p>";
+                }
+
+                // 4️⃣ Recommendations
+                document.getElementById("faultRecommendationsContainer").innerHTML = `
+                    <ul>
+                        ${data.recommendations.map(r => `<li>🔧 ${r}</li>`).join('')}
+                    </ul>
+                `;
+
+            } catch (err) {
+                console.error("Error fetching fault alerts:", err);
+                document.querySelectorAll("div[id$='Container']").forEach(div => {
+                    div.innerHTML = "⚠️ Could not load data. Ensure Flask is running.";
+                });
+            }
+        }
+
+        loadFaultAlerts();
+    </script>
+</body>
+</html>

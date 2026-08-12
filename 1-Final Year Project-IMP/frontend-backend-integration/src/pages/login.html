@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GreEnergy Login</title>
+  <link rel="stylesheet" href="../styles/login.css"> <!-- your custom CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"> <!-- for eye icon -->
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <img src="../images/logo.jpg" alt="GreEnergy" class="logo-img">
+      <span class="logo-text">GreEnergy</span>
+    </div>
+    <nav>
+      <button onclick="window.location.href='../pages/home.html'" class="home-btn">Home</button>
+    </nav>
+  </header>
+
+  <!-- Login Form Section -->
+  <section class="login-section">
+    <div class="login-card">
+      <h2>Login</h2>
+      <form id="loginForm">
+        <input type="email" name="email" placeholder="Email" required>
+        <div class="password-wrapper">
+          <input type="password" id="password" name="password" placeholder="Password" required>
+          <i class="fa-solid fa-eye" id="eyeIcon" onclick="togglePassword()"></i>
+        </div>
+        <button type="submit">Login</button>
+      </form>
+      <p class="signup-text">
+        Don't have an account? <a href="signup.html">Signup here</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 GreEnergy Project | All Rights Reserved</p>
+  </footer>
+
+  <!-- Toggle Password Script -->
+  <script>
+    function togglePassword() {
+      const password = document.getElementById("password");
+      const eyeIcon = document.getElementById("eyeIcon");
+      if (password.type === "password") {
+        password.type = "text";
+        eyeIcon.classList.remove("fa-eye");
+        eyeIcon.classList.add("fa-eye-slash");
+      } else {
+        password.type = "password";
+        eyeIcon.classList.remove("fa-eye-slash");
+        eyeIcon.classList.add("fa-eye");
+      }
+    }
+  </script>
+
+  <script>
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const email = e.target.email.value;
+  const password = e.target.password.value;
+
+  try {
+    const res = await fetch("http://localhost:5000/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || data.message);
+
+    alert("Login successful!");
+    // redirect to dashboard or homepage
+    window.location.href = "userDashboard.html";
+  } catch (err) {
+    alert("Login failed: " + err.message);
+  }
+});
+</script>
+
+</body>
+</html>
